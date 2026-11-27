@@ -153,8 +153,12 @@ KSU_PACKAGE_NAME ?= me.weishu.kernelsu
 else
 KSU_PACKAGE_NAME ?= me.weishu.kernelsu.pr
 endif
-KSU_EXPECTED_SIZE ?= 0x30c
-KSU_EXPECTED_HASH ?= 14296df529682e1ada0a4a37f2cab5751f0951706051435394d597168f45dd8b
+# Manager signature the module will accept. Defaults point at this fork's own
+# build key so a locally repacked manager (same APK, new libksud.so, signed with
+# the key below) is crowned without needing the release keystore or the CI
+# repack step. Override with KSU_EXPECTED_SIZE/KSU_EXPECTED_HASH for any other key.
+KSU_EXPECTED_SIZE ?= 0x02dc
+KSU_EXPECTED_HASH ?= 794a79abaeda8dc00ca3ec930fce9489de7ec0b78fd4ecd304b1ab9df986bae3
 
 $(info -- KernelSU Manager package name: $(KSU_PACKAGE_NAME))
 $(info -- KernelSU Manager signature size: $(KSU_EXPECTED_SIZE))
