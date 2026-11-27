@@ -9,8 +9,17 @@
 # kernels that do not enforce KCFI.
 KSU_MODULE_CFI ?= 1
 
+# -fno-sanitize=kcfi only exists from clang 15 on; older DDK toolchains (e.g. the
+# android13-5.10 clang-14 image) reject it outright with "unsupported argument".
+KSU_CC_MAJOR := $(shell $(CC) --version 2>/dev/null | sed -n 's/.*clang version \([0-9][0-9]*\)\..*/\1/p' | head -n1)
+
 ifeq ($(KSU_MODULE_CFI),0)
+ifeq ($(shell [ -n "$(KSU_CC_MAJOR)" ] && [ "$(KSU_CC_MAJOR)" -ge 15 ] && echo yes),yes)
 ccflags-y += -fno-sanitize=kcfi
+$(info -- KernelSU: KCFI instrumentation disabled (clang $(KSU_CC_MAJOR)))
+else
+$(info -- KernelSU: KCFI instrumentation kept, clang '$(KSU_CC_MAJOR)' cannot disable it)
+endif
 endif
 
 kernelsu-objs := core/init.o
